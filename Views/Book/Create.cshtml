@@ -1,0 +1,91 @@
+﻿@model Book
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header">
+            <h5 class="mb-0">Kitap Ekle</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label">Kitap Adı</label>
+                    <input asp-for="Title" class="form-control" placeholder="Kitap adı giriniz" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="PublishYear" class="form-label">Yayın Yılı</label>
+                    <input asp-for="PublishYear" class="form-control" placeholder="Yayın yılı giriniz" />
+                    <span asp-validation-for="PublishYear" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Stock" class="form-label">Stok Adeti</label>
+                    <input asp-for="Stock" class="form-control" placeholder="Stok adeti giriniz" />
+                    <span asp-validation-for="Stock" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="PageCount" class="form-label">Sayfa Sayısı</label>
+                    <input asp-for="PageCount" class="form-control" placeholder="Sayfa sayısı giriniz" />
+                    <span asp-validation-for="PageCount" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Publisher" class="form-label">Yayınevi Adı</label>
+                    <input asp-for="Publisher" class="form-control" placeholder="Yayınevi adı giriniz" />
+                    <span asp-validation-for="Publisher" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">Açıklama</label>
+                    <textarea asp-for="Description" class="form-control" placeholder="Açıklama giriniz" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                <div class="mb-1">
+                    <label class="form-label">Yazar</label>
+                    <select asp-for="AuthorId" class="form-select" id="authorSelect">
+                        <option value="">Yazar seçiniz</option>
+                        @foreach (var author in ViewBag.Authors)
+                        {
+                            <option value="@author.Id">@author.Name</option>
+                        }
+                    </select>
+                </div>
+                <small class="text-muted mb-3 d-block">Yazar listede yoksa <a href="/Author/Create">buradan ekleyebilirsiniz.</a></small>
+
+                <div class="mb-1">
+                    <label class="form-label">Kategori</label>
+                    <select asp-for="CategoryId" class="form-select" id="categorySelect">
+                        <option value="">Kategori seçiniz</option>
+                        @foreach (var category in ViewBag.Categories)
+                        {
+                            <option value="@category.Id">@category.Name</option>
+                        }
+                    </select>
+                </div>
+                <small class="text-muted mb-3 d-block">Kategori listede yoksa <a href="/Category/Create">buradan ekleyebilirsiniz.</a></small>
+
+                <div class="d-flex gap-3 mt-3">
+                    <button type="submit" class="btn btn-outline-success">Kaydet</button>
+                    <a href="/Book/Index" class="btn btn-outline-secondary">Geri Dön</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $('#authorSelect').select2({
+            placeholder: 'Yazar seçiniz',
+            allowClear: true
+        });
+        $('#categorySelect').select2({
+            placeholder: 'Kategori seçiniz',
+            allowClear: true
+        });
+    </script>
+}

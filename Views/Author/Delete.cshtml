@@ -1,0 +1,26 @@
+﻿@model Author
+@{
+    ViewData["Title"] = "Delete";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header">
+            <h5 class="mb-0">Yazar Sil</h5>
+        </div>
+        <div class="card-body">
+            <p class="mb-3"><strong>@Model.Name</strong> adlı yazarı silmek istediğinize emin misiniz?</p>
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+               
+                    <button type="submit" class="btn btn-danger">Sil</button>
+                    <a href="/Author/Index" class="btn btn-secondary">Geri Dön</a>
+                
+            </form>
+        </div>
+    </div>
+</div>
+
+
+

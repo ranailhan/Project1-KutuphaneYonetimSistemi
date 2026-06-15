@@ -1,0 +1,33 @@
+﻿@model ICollection<Category>
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<a href="/Category/Index" class="btn btn-outline-primary">Listele</a>
+<a href="/Category/Create" class="btn btn-outline-success">Ekle</a>
+<br /><br />
+
+<table class="table table-striped info">
+    <tr>
+        <th>Kategori Adı</th>
+        <th>Kitap Sayısı</th>
+        <th>İşlemler</th>
+    </tr>
+    @foreach (var category in Model)
+    {
+        <tr>
+            <td>@category.Name</td>
+            <td>@(category.Books?.Count ?? 0)</td>
+            <td>
+                <a href="/Category/Edit/@category.Id" class="btn btn-outline-info btn-sm">
+                    <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="/Category/Delete/@category.Id" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash"></i>
+                        </a>
+            </td>
+        </tr>
+    }
+</table>
+
+

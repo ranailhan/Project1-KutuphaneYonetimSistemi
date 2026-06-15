@@ -1,0 +1,26 @@
+﻿@model Category
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header">
+            <h5 class="mb-0">Kategori Ekle</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">Kategori Adı</label>
+                    <input asp-for="Name" class="form-control" placeholder="Kategori adı giriniz" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+               
+                    <button type="submit" class="btn btn-outline-success">Kaydet</button>
+                    <a href="/Category/Index" class="btn btn-outline-secondary">Geri Dön</a>
+                
+            </form>
+        </div>
+    </div>
+</div>

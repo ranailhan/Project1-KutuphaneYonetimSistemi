@@ -1,0 +1,55 @@
+﻿@model ICollection<BorrowInfo>
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<a href="/BorrowInfo/Index" class="btn btn-outline-primary">Listele</a>
+<a href="/BorrowInfo/Create" class="btn btn-outline-success">Ekle</a>
+<br />
+<br />
+
+<table class="table table-striped">
+    <tr>
+        <th>Üye</th>
+        <th>Kitap</th>
+        <th>Ödünç Tarihi</th>
+        <th>Son İade Tarihi</th>
+        <th>İade Tarihi</th>
+        <th>Durum</th>
+        <th>İşlemler</th>
+    </tr>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.User.Username</td>
+            <td>@item.Book.Title</td>
+            <td>@item.BorrowDate.ToShortDateString()</td>
+            <td>@item.DueDate.ToShortDateString()</td>
+            <td>@(item.ReturnDate.HasValue? item.ReturnDate.Value.ToShortDateString() : "-")</td>
+            <td>
+                @if (item.ReturnDate.HasValue)
+                {
+                    <span class="badge bg-success">İade Edildi</span>
+                }
+                else if (item.DueDate < DateTime.Now)
+                {
+                    <span class="badge bg-danger">Gecikmiş</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark">Ödünçte</span>
+                }
+            </td>
+            <td>
+                <a href="/BorrowInfo/Edit/@item.Id" class="btn btn-outline-info btn-sm">
+                    <i class="bi bi-pencil"></i>
+                </a>
+                <a href="/BorrowInfo/Delete/@item.Id" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash"></i>
+                </a>
+            </td>
+        </tr>
+    }
+</table>
+

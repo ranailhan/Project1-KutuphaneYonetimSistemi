@@ -1,0 +1,45 @@
+﻿@model ICollection<Book>
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<a href="/Book/Index" class="btn btn-outline-primary">Listele</a>
+<a href="/Book/Create" class="btn btn-outline-success">Ekle</a>
+<br /><br />
+
+<table class="table table-striped info">
+    <tr>
+        <th>Kitap Adı</th>
+        <th>Yayın Yılı</th>
+        <th>Stok Adeti</th>
+        <th>Sayfa Sayısı</th>
+        <th>Yayıncı</th>
+        <th>Yazar</th>
+        <th>Kategori</th>
+        <th>İşlemler</th>
+    </tr>
+    
+        @foreach(var book in Model)
+        {
+            <tr>
+                <td>@book.Title</td>
+                <td>@book.PublishYear</td>
+                <td>@book.Stock</td>
+                <td>@book.PageCount</td>
+                <td>@book.Publisher</td>
+                <td>@book.Author.Name</td>
+                <td>@book.Category.Name</td>
+                <td><a href="/Book/Edit/@book.Id" class="btn btn-outline-info btn-sm">
+                    <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="/Book/Delete/@book.Id" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash"></i>
+                        </a></td>
+            </tr>
+            
+
+        }
+   
+</table>
+

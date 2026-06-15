@@ -1,0 +1,38 @@
+﻿@model BorrowInfo
+@{
+    ViewData["Title"] = "Delete";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header">
+            <h5 class="mb-0">Ödünç Sil</h5>
+        </div>
+        <div class="card-body">
+            <p class="mb-3"><strong>@Model.User?.Username</strong> adlı üyenin <strong>@Model.Book?.Title</strong> kitabını silmek istediğinize emin misiniz?</p>
+            <table class="table table-borderless">
+                <tr>
+                    <td class="text-muted">Ödünç Tarihi</td>
+                    <td>@Model.BorrowDate.ToShortDateString()</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Son İade Tarihi</td>
+                    <td>@Model.DueDate.ToShortDateString()</td>
+                </tr>
+                <tr>
+                    <td class="text-muted">Durum</td>
+                    <td>@(Model.ReturnDate.HasValue ? "İade Edildi" : "Ödünçte")</td>
+                </tr>
+            </table>
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+                
+                    <button type="submit" class="btn btn-outline-danger">Sil</button>
+                    <a href="/BorrowInfo/Index" class="btn btn-outline-secondary">Geri Dön</a>
+                
+            </form>
+        </div>
+    </div>
+</div>
+

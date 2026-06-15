@@ -1,0 +1,32 @@
+﻿@model ICollection<Author>
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<a href="/Author/Index" class="btn btn-outline-primary">Listele</a>
+<a href="/Author/Create" class="btn btn-outline-success">Ekle</a>
+<br /><br />
+
+<table class="table table-striped info">
+    <tr>
+        <th>Yazar Adı</th>
+        <th>İşlemler</th>
+    </tr>
+    @foreach (var author in Model)
+    {
+        <tr>
+            <td>@author.Name</td>
+            <td>
+                <a href="/Author/Edit/@author.Id" class="btn btn-outline-info btn-sm">
+                    <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="/Author/Delete/@author.Id" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash"></i>
+                        </a>
+            </td>
+        </tr>
+    }
+</table>
+
+

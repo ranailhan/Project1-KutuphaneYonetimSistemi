@@ -1,0 +1,64 @@
+﻿using KutuphaneYonetimSistemiMVC.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System;
+
+namespace KutuphaneYonetimSistemiMVC.Controllers
+{
+    public class CategoryController : Controller
+    {
+        private readonly ApplicationDbContext dbContext;
+        public CategoryController(ApplicationDbContext dbContext)
+        {
+            this.dbContext = dbContext;
+        }
+
+        public IActionResult Index()
+        {
+            var results = dbContext.Categories.Include(c => c.Books).ToList();
+            return View(results);
+        }
+
+        [HttpGet]
+        public IActionResult Create()
+        {
+            return View();
+
+        }
+        [HttpPost]
+        public IActionResult Create(Category category)
+        {
+            dbContext.Categories.Add(category);
+            dbContext.SaveChanges();
+            return RedirectToAction("Index");
+        }
+        [HttpGet]
+        public IActionResult Edit(int id)
+        {
+            var result = dbContext.Categories.Find(id);
+            return View(result);
+
+        }
+        [HttpPost]
+        public IActionResult Edit(Category category)
+        {
+            dbContext.Categories.Update(category);
+            dbContext.SaveChanges();
+            return RedirectToAction("Index");
+        }
+        [HttpGet]
+        public IActionResult Delete(int id)
+        {
+            var result = dbContext.Categories.Find(id);
+            return View(result);
+        }
+
+        [HttpPost]
+        public IActionResult Delete(Category category)
+        {
+            dbContext.Remove(category);
+            dbContext.SaveChanges();
+            return RedirectToAction("Index");
+        }
+    }
+}

@@ -1,0 +1,60 @@
+﻿@model BorrowInfo
+@{
+    ViewData["Title"] = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header">
+            <h5 class="mb-0">Ödünç Ver</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Üye</label>
+                    <select asp-for="UserId" class="form-select" id="userSelect">
+                        <option value="">Üye seçiniz</option>
+                        @foreach (var user in ViewBag.Users)
+                        {
+                            <option value="@user.Id">@user.Username</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Kitap</label>
+                    <select asp-for="BookId" class="form-select" id="bookSelect">
+                        <option value="">Kitap seçiniz</option>
+                        @foreach (var book in ViewBag.Books)
+                        {
+                            <option value="@book.Id">@book.Title</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="DueDate" class="form-label">Son İade Tarihi</label>
+                    <input asp-for="DueDate" type="date" class="form-control" />
+                </div>
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-outline-success">Kaydet</button>
+                    <a href="/BorrowInfo/Index" class="btn btn-outline-secondary">Geri Dön</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $('#userSelect').select2({
+            placeholder: 'Üye seçiniz',
+            allowClear: true
+        });
+        $('#bookSelect').select2({
+            placeholder: 'Kitap seçiniz',
+            allowClear: true
+        });
+    </script>
+}
