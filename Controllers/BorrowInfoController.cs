@@ -77,7 +77,7 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
             return RedirectToAction("Index");
         }
 
-        [AllowAnonymous]
+        [Authorize]
         [HttpPost]
         public IActionResult Borrow(int bookId, DateTime dueDate)
         {
@@ -95,6 +95,19 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
             dbContext.SaveChanges();
 
             return RedirectToAction("Index", "Home");
+        }
+
+        [HttpGet]
+
+        public IActionResult Late()
+        {
+            var result = dbContext.BorrowInfos
+                .Include(b => b.Book)
+                .Include(b => b.User)
+                .Where(b => b.ReturnDate == null && b.DueDate < DateTime.Now)
+                .ToList();
+
+            return View(result);
         }
 
     }

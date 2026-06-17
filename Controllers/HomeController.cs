@@ -1,9 +1,11 @@
 ﻿using KutuphaneYonetimSistemiMVC.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace KutuphaneYonetimSistemiMVC.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly ApplicationDbContext dbContext;

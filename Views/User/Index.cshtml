@@ -1,0 +1,30 @@
+﻿@model ICollection<KutuphaneYonetimSistemiMVC.Models.User>
+@{
+    ViewData["Title"] = "Üye Listesi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<table class="table table-striped">
+    <tr>
+        <th>Kullanıcı Adı</th>
+        <th>E-posta</th>
+        <th>Rol</th>
+        <th>İşlemler</th>
+    </tr>
+    @foreach (var user in Model)
+    {
+        <tr>
+            <td>@user.Username</td>
+            <td>@user.Email</td>
+            <td>@user.Role</td>
+            <td>
+                <a href="/User/Edit/@user.Id" class="btn btn-outline-info btn-sm">
+                    <i class="bi bi-pencil"></i>
+                </a>
+                <a href="/User/Delete/@user.Id" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash"></i>
+                </a>
+            </td>
+        </tr>
+    }
+</table>

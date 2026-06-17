@@ -1,0 +1,24 @@
+﻿@using KutuphaneYonetimSistemiMVC.Models
+@model User
+@{
+    ViewData["Title"] = "Üye Sil";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header">
+            <h5 class="mb-0">Üye Sil</h5>
+        </div>
+        <div class="card-body">
+            <p class="mb-3"><strong>@Model.Username</strong> adlı üyeyi silmek istediğinize emin misiniz?</p>
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-outline-danger">Sil</button>
+                    <a href="/User/Index" class="btn btn-outline-secondary">Geri Dön</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

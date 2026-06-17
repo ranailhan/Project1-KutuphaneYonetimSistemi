@@ -1,53 +1,127 @@
-﻿<!DOCTYPE html>
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>Giriş Yap</title>
-    <link href="~/startbootstrap-sb-admin-2-gh-pages/vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css?family=Nunito:200,300,400,600,700,800,900" rel="stylesheet">
-    <link href="~/startbootstrap-sb-admin-2-gh-pages/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/userStyle.css" />
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2c1a0e;
+        }
+
+        .auth-card {
+            background: #1a0f07;
+            border: 1px solid #5c3516;
+            border-radius: 8px;
+            width: 380px;
+            max-width: 90%;
+            padding: 2rem;
+        }
+
+        .auth-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: #e8c98a;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #8b6a4a;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .auth-input {
+            width: 100%;
+            background: #2c1a0e;
+            border: 1px solid #5c3516;
+            border-radius: 4px;
+            padding: 9px 12px;
+            font-size: 13px;
+            color: #e8c98a;
+            font-family: 'Lato', sans-serif;
+            outline: none;
+            margin-bottom: 14px;
+        }
+
+        .auth-btn {
+            width: 100%;
+            background: #8b5e3c;
+            color: #f5e6c8;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 0;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Lato', sans-serif;
+        }
+
+            .auth-btn:hover {
+                background: #a87050;
+            }
+
+        .auth-link {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+            .auth-link a {
+                color: #c4986a;
+                font-size: 12px;
+                text-decoration: none;
+            }
+
+                .auth-link a:hover {
+                    color: #e8c98a;
+                }
+
+        .auth-error {
+            background: #4a1a1a;
+            color: #e05555;
+            font-size: 12px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-bottom: 14px;
+        }
+    </style>
 </head>
-<body class="bg-gradient-primary">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-xl-10 col-lg-12 col-md-9">
-                <div class="card o-hidden border-0 shadow-lg my-5">
-                    <div class="card-body p-0">
-                        <div class="row">
-                            <div class="col-lg-6 d-none d-lg-block bg-login-image"></div>
-                            <div class="col-lg-6">
-                                <div class="p-5">
-                                    <div class="text-center">
-                                        <h1 class="h4 text-gray-900 mb-4">Hoş Geldiniz</h1>
-                                    </div>
-                                    <form class="user" asp-action="Login" asp-controller="Login" method="post">
-                                        <div class="form-group">
-                                            <input type="email" name="email" class="form-control form-control-user" placeholder="E-posta adresi giriniz">
-                                        </div>
-                                        <div class="form-group">
-                                            <input type="password" name="password" class="form-control form-control-user" placeholder="Şifre">
-                                        </div>
-                                        @if (ViewBag.Error != null)
-                                        {
-                                            <div class="alert alert-danger">@ViewBag.Error</div>
-                                        }
-                                        <button type="submit" class="btn btn-primary btn-user btn-block">Giriş Yap</button>
-                                        <hr>
-                                        <div class="text-center">
-                                            <a class="small" href="/Login/Register">Hesabınız yok mu? Kayıt olun!</a>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<body>
+    <div class="auth-page">
+        <div class="auth-card">
+            <div class="auth-title">Hoş Geldiniz</div>
+            <form asp-action="Login" asp-controller="Login" method="post">
+                <label class="auth-label">E-posta</label>
+                <input type="email" name="email" class="auth-input" placeholder="E-posta adresinizi giriniz">
+
+                <label class="auth-label">Şifre</label>
+                <input type="password" name="password" class="auth-input" placeholder="Şifrenizi giriniz">
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="auth-error">@ViewBag.Error</div>
+                }
+
+                <button type="submit" class="auth-btn">Giriş Yap</button>
+            </form>
+            <div class="auth-link">
+                <a href="/Login/Register">Hesabınız yok mu? Kayıt olun!</a>
             </div>
         </div>
     </div>
-    <script src="~/startbootstrap-sb-admin-2-gh-pages/vendor/jquery/jquery.min.js"></script>
-    <script src="~/startbootstrap-sb-admin-2-gh-pages/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <script src="~/startbootstrap-sb-admin-2-gh-pages/js/sb-admin-2.min.js"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 ﻿using KutuphaneYonetimSistemiMVC.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using NuGet.Versioning;
 
 namespace KutuphaneYonetimSistemiMVC.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class BookController : Controller
     {
         private readonly ApplicationDbContext dbContext;
