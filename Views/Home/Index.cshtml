@@ -1,140 +1,174 @@
 ﻿@{
-    ViewData["Title"] = "Kütüphane";
-    Layout = null;
+	ViewData["Title"] = "Kütüphane";
+	Layout = "~/Views/Shared/_UserLayout.cshtml";
 }
 
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kütüphane</title>
-    <link rel="stylesheet" href="~/css/userStyle.css" />
-</head>
-<body>
+<div class="hero">
+	<div class="hero-shelf" id="heroShelf"></div>
+	<div class="shelf-plank"></div>
+	<div class="hero-title">Hoş Geldiniz</div>
+	<div class="hero-sub">Binlerce kitap, tek bir rafta</div>
+</div>
 
-<div class="lib-wrap">
+@*<div class="search-bar">
+	<input type="text" placeholder="Kitap veya yazar ara..." id="searchInput" oninput="filterBooks()">
+	<select id="catFilter" onchange="filterBooks()">
+		<option value="">Tüm kategoriler</option>
+		@foreach (var cat in ((List<KutuphaneYonetimSistemiMVC.Models.Book>)ViewBag.Books).Select(b => b.Category.Name).Distinct())
+		{
+			<option value="@cat">@cat</option>
+		}
+	</select>
+</div>
 
-    <nav class="lib-nav">
-        <div class="lib-brand">
-            <svg class="lib-brand-icon" viewBox="0 0 28 28" fill="none">
-                <rect x="3" y="4" width="6" height="20" rx="1" fill="#8b5e3c"/>
-                <rect x="11" y="6" width="5" height="18" rx="1" fill="#c4986a"/>
-                <rect x="18" y="3" width="7" height="21" rx="1" fill="#8b5e3c"/>
-                <rect x="2" y="23" width="24" height="2" rx="1" fill="#5c3516"/>
-            </svg>
-            Kütüphane
-        </div>
-        <div class="nav-right">
-            <span class="nav-user">@User.Identity.Name</span>
-            <a href="/Login/Logout" class="btn-exit">Çıkış Yap</a>
-        </div>
-    </nav>
 
-    <div class="hero">
-        <div class="hero-shelf" id="heroShelf"></div>
-        <div class="shelf-plank"></div>
-        <div class="hero-title">Hoş Geldiniz</div>
-        <div class="hero-sub">Binlerce kitap, tek bir rafta</div>
-    </div>
+ <div class="sec-label">Kitap Kataloğu</div>
+<div class="books-grid" id="booksGrid"></div>
 
-    <div class="content">
-        <div class="search-bar">
-            <input type="text" placeholder="Kitap veya yazar ara..." id="searchInput" oninput="filterBooks()">
-            <select id="catFilter" onchange="filterBooks()">
-                <option value="">Tüm kategoriler</option>
-                @foreach (var cat in ((List<KutuphaneYonetimSistemiMVC.Models.Book>)ViewBag.Books).Select(b => b.Category.Name).Distinct())
-                {
-                    <option value="@cat">@cat</option>
-                }
-            </select>
-        </div>
+<div class="sec-label">Ödünç Aldıklarım</div>
+<div class="borrow-sec">
+	<table class="borrow-table">
+		<thead>
+			<tr>
+				<th>Kitap</th>
+				<th>Alış</th>
+				<th>Son İade</th>
+				<th>Durum</th>
+			</tr>
+		</thead>
+		<tbody>
+			@if (!((List<KutuphaneYonetimSistemiMVC.Models.BorrowInfo>)ViewBag.Borrows).Any())
+			{
+				<tr><td colspan="4" class="empty-msg">Henüz ödünç kitabınız yok.</td></tr>
+			}
+			else
+			{
+				foreach (var item in (List<KutuphaneYonetimSistemiMVC.Models.BorrowInfo>)ViewBag.Borrows)
+				{
+					<tr>
+						<td>@item.Book.Title</td>
+						<td>@item.BorrowDate.ToShortDateString()</td>
+						<td>@item.DueDate.ToShortDateString()</td>
+						<td>
+							@if (item.ReturnDate.HasValue)
+							{
+								<span class="badge-durum iade">İade Edildi</span>
+							}
+							else if (item.DueDate < DateTime.Now)
+							{
+								<span class="badge-durum" style="background:#4a1a1a;color:#e05555">Gecikmiş</span>
+							}
+							else
+							{
+								<span class="badge-durum aktif">Ödünçte</span>
+							}
+						</td>
+					</tr>
+				}
+			}
+		</tbody>
+	</table>
+</div> *@
+<div class="dashboard">
 
-        <div class="sec-label">Kitap Kataloğu</div>
-        <div class="books-grid" id="booksGrid"></div>
+	<div class="stats-grid">
 
-        <div class="sec-label">Ödünç Aldıklarım</div>
-        <div class="borrow-sec">
-            <table class="borrow-table">
-                <thead>
-                    <tr>
-                        <th>Kitap</th>
-                        <th>Alış</th>
-                        <th>Son İade</th>
-                        <th>Durum</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!((List<KutuphaneYonetimSistemiMVC.Models.BorrowInfo>)ViewBag.Borrows).Any())
-                    {
-                        <tr><td colspan="4" class="empty-msg">Henüz ödünç kitabınız yok.</td></tr>
-                    }
-                    else
-                    {
-                        foreach (var item in (List<KutuphaneYonetimSistemiMVC.Models.BorrowInfo>)ViewBag.Borrows)
-                        {
-                            <tr>
-                                <td>@item.Book.Title</td>
-                                <td>@item.BorrowDate.ToShortDateString()</td>
-                                <td>@item.DueDate.ToShortDateString()</td>
-                                <td>
-                                    @if (item.ReturnDate.HasValue)
-                                    {
-                                        <span class="badge-durum iade">İade Edildi</span>
-                                    }
-                                    else if (item.DueDate < DateTime.Now)
-                                    {
-                                        <span class="badge-durum" style="background:#4a1a1a;color:#e05555">Gecikmiş</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge-durum aktif">Ödünçte</span>
-                                    }
-                                </td>
-                            </tr>
-                        }
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
+		<div class="stat-card">
+			<div class="stat-icon">📚</div>
+			<div class="stat-info">
+				<span>Toplam Kitap</span>
+				<h2>250</h2>
+			</div>
+		</div>
 
-    <div class="modal-wrap" id="modalWrap">
-        <div class="modal-box">
-            <div class="modal-head">
-                <h5>Ödünç Al</h5>
-                <button class="modal-close" onclick="closeModal()">×</button>
-            </div>
-            <form action="/BorrowInfo/Borrow" method="post">
-                @Html.AntiForgeryToken()
-                <input type="hidden" id="bookIdInput" name="bookId" />
-                <div class="modal-body">
-                    <div id="modalBookTitle" style="font-family:'Playfair Display',serif;font-size:15px;color:#e8c98a;margin-bottom:16px;line-height:1.4;"></div>
-                    <label>İade Tarihi</label>
-                    <input type="date" name="dueDate" id="dueDate" />
-                </div>
-                <div class="modal-foot">
-                    <button type="button" class="btn-cancel" onclick="closeModal()">İptal</button>
-                    <button type="submit" class="btn-confirm">Onayla</button>
-                </div>
-            </form>
-        </div>
-    </div>
+		<div class="stat-card">
+			<div class="stat-icon">📖</div>
+			<div class="stat-info">
+				<span>Aktif Ödünç</span>
+				<h2>4</h2>
+			</div>
+		</div>
+
+		<div class="stat-card">
+			<div class="stat-icon">⏰</div>
+			<div class="stat-info">
+				<span>Geciken</span>
+				<h2>1</h2>
+			</div>
+		</div>
+
+		<div class="stat-card">
+			<div class="stat-icon">⭐</div>
+			<div class="stat-info">
+				<span>Son Kitap</span>
+				<h2>Simyacı</h2>
+			</div>
+		</div>
+
+	</div>
+
+	<div class="dashboard-row">
+
+		<div class="dashboard-box">
+
+			<h3>📖 Son Ödünç Aldıklarım</h3>
+
+			<ul class="simple-list">
+				<li>Simyacı</li>
+				<li>1984</li>
+				<li>Suç ve Ceza</li>
+				<li>Dönüşüm</li>
+				<li>Satranç</li>
+			</ul>
+
+		</div>
+
+		<div class="dashboard-box">
+
+			<h3>📚 En Çok Okunan Kategoriler</h3>
+
+			<div class="category-item">
+				<span>Roman</span>
+				<strong>8</strong>
+			</div>
+
+			<div class="category-item">
+				<span>Bilim</span>
+				<strong>5</strong>
+			</div>
+
+			<div class="category-item">
+				<span>Tarih</span>
+				<strong>3</strong>
+			</div>
+
+			<div class="category-item">
+				<span>Felsefe</span>
+				<strong>2</strong>
+			</div>
+
+		</div>
+
+	</div>
 
 </div>
 
-<script>
-    const books = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-        ((List<KutuphaneYonetimSistemiMVC.Models.Book>)ViewBag.Books).Select(b => new {
-            id = b.Id,
-            title = b.Title,
-            author = b.Author.Name,
-            cat = b.Category.Name,
-            stok = b.Stock
-        })
-    ));
-</script>
-<script src="~/js/userScript.js"></script>
 
-</body>
-</html>
+
+@section Scripts
+{
+	<script>
+		const books = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+									((List<KutuphaneYonetimSistemiMVC.Models.Book>)ViewBag.Books).Select(b => new
+									{
+												id = b.Id,
+												title = b.Title,
+												author = b.Author.Name,
+												cat = b.Category.Name,
+												stok = b.Stock
+									})
+					));
+</script>
+
+	<script src="~/js/User.js"></script>
+}

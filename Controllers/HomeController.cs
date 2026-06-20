@@ -1,4 +1,5 @@
 ﻿using KutuphaneYonetimSistemiMVC.Models;
+using KutuphaneYonetimSistemiMVC.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -17,15 +18,16 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         {
             var userId = int.Parse(User.FindFirst("UserId").Value);
 
-            ViewBag.Books = dbContext.Books
-                .Include(b => b.Author)
-                .Include(b => b.Category)
-                .ToList();
-
-            ViewBag.Borrows = dbContext.BorrowInfos
-                .Include(b => b.Book)
-                .Where(b => b.UserId == userId)
-                .ToList();
+            var model = new IndexDashboardViewModel();
+            model.TotalBorrowedBookCount = dbContext.BorrowInfos.Where(x => x.UserId == userId).Count();
+            model.ActiveBorrowedBookCount = dbContext.BorrowInfos.Where(x => x.ReturnDate == null).Count();
+            model.LateBorrowCount = dbContext.BorrowInfos.Count(x => x.UserId == userId && x.ReturnDate == null && x.DueDate < DateTime.Now);
+            model.LastBorrowedBook = dbContext.BorrowInfos
+            .Include(x => x.Book)
+            .Where(x => x.UserId == userId)
+            .OrderByDescending(x => x.BorrowDate)
+            .Select(x => x.Book.Title)
+            .FirstOrDefault();
 
             return View();
         }
