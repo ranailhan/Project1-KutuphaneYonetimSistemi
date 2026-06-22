@@ -16,7 +16,9 @@
     @foreach (var author in Model)
     {
         <tr>
-            <td>@author.Name</td>
+            <td>
+                <a href="/Author/Books/@author.Id" class="text-decoration-none fw-bold">@author.Name</a>
+            </td>
             <td>
                 <a href="/Author/Edit/@author.Id" class="btn btn-outline-info btn-sm">
                     <i class="bi bi-pencil"></i>

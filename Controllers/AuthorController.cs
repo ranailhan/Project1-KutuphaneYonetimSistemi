@@ -1,14 +1,13 @@
 ﻿using KutuphaneYonetimSistemiMVC.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace KutuphaneYonetimSistemiMVC.Controllers
 {
     [Authorize(Roles = "Admin")]
     public class AuthorController : Controller
     {
-        //TODO: Yazar isiminde tıklanınca onun kitaplarının listelendiği bir sayfa olacak.
-        // TODO: Çıkış yap eklenecek <a asp-controller="Login" asp-action="Logout">Çıkış Yap</a>
         private readonly ApplicationDbContext dbContext;
        
         public AuthorController(ApplicationDbContext dbContext)
@@ -22,6 +21,23 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
             return View(results);
         }
 
+        // Yazar adına tıklanınca o yazarın kitaplarını listeler.
+        [HttpGet]
+        public IActionResult Books(int id)
+        {
+            var author = dbContext.Authors
+                .Include(a => a.Books)
+                .ThenInclude(b => b.Category)
+                .FirstOrDefault(a => a.Id == id);
+
+            if (author == null)
+            {
+                return NotFound();
+            }
+
+            return View(author);
+        }
+
         [HttpGet]
         public IActionResult Create()
         {
@@ -31,6 +47,11 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         [HttpPost]
         public IActionResult Create(Author author)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(author);
+            }
+
             dbContext.Authors.Add(author);
             dbContext.SaveChanges();
             return RedirectToAction("Index");
@@ -45,6 +66,11 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         [HttpPost]
         public IActionResult Edit(Author author)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(author);
+            }
+
             dbContext.Authors.Update(author);
             dbContext.SaveChanges();
             return RedirectToAction("Index");

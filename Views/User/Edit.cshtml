@@ -1,5 +1,5 @@
-﻿@using KutuphaneYonetimSistemiMVC.Models
-@model User
+﻿@using KutuphaneYonetimSistemiMVC.ViewModels
+@model UserViewModel
 @{
     ViewData["Title"] = "Üye Düzenle";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -14,12 +14,14 @@
             <form asp-action="Edit" method="post">
                 <input type="hidden" asp-for="Id" />
                 <div class="mb-3">
-                    <label asp-for="Username" class="form-label">Kullanıcı Adı</label>
-                    <input asp-for="Username" class="form-control" />
+                    <label asp-for="UserName" class="form-label">Kullanıcı Adı</label>
+                    <input asp-for="UserName" class="form-control" />
+                    <span asp-validation-for="UserName" class="text-danger"></span>
                 </div>
                 <div class="mb-3">
                     <label asp-for="Email" class="form-label">E-posta</label>
                     <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
                 </div>
                 <div class="mb-3">
                     <label asp-for="Role" class="form-label">Rol</label>
@@ -36,3 +38,7 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

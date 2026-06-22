@@ -30,6 +30,11 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         [HttpPost]
         public IActionResult Create(Category category)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(category);
+            }
+
             dbContext.Categories.Add(category);
             dbContext.SaveChanges();
             return RedirectToAction("Index");
@@ -44,6 +49,11 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         [HttpPost]
         public IActionResult Edit(Category category)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(category);
+            }
+
             dbContext.Categories.Update(category);
             dbContext.SaveChanges();
             return RedirectToAction("Index");

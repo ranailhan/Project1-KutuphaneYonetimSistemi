@@ -19,9 +19,9 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         {
             ViewBag.TotalBooks = dbContext.Books.Count();
             ViewBag.TotalUsers = dbContext.Users.Count();
-            ViewBag.TotalBorrows = dbContext.BorrowInfos.Count();
-            ViewBag.ActiveBorrows = dbContext.BorrowInfos.Count(b => b.ReturnDate == null);
-            ViewBag.LateBorrows = dbContext.BorrowInfos.Count(b => b.ReturnDate == null && b.DueDate < DateTime.Now);
+            ViewBag.PendingBorrows = dbContext.BorrowInfos.Count(b => b.Status == BorrowStatus.Pending);
+            ViewBag.ActiveBorrows = dbContext.BorrowInfos.Count(b => b.Status == BorrowStatus.Active);
+            ViewBag.LateBorrows = dbContext.BorrowInfos.Count(b => b.Status == BorrowStatus.Active && b.DueDate != null && b.DueDate < DateTime.Now);
             return View();
         }
 

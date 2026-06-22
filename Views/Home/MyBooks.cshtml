@@ -1,0 +1,64 @@
+@using KutuphaneYonetimSistemiMVC.Models
+@model List<KutuphaneYonetimSistemiMVC.Models.BorrowInfo>
+@{
+    ViewData["Title"] = "Ödünç Aldıklarım";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<div class="content">
+
+    <div class="sec-label">Ödünç Aldıklarım</div>
+
+    <div class="borrow-sec">
+        <table class="borrow-table">
+            <thead>
+                <tr>
+                    <th>Kitap</th>
+                    <th>Talep</th>
+                    <th>Başlangıç</th>
+                    <th>Son İade</th>
+                    <th>İade Tarihi</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="empty-msg">Henüz ödünç kitabınız yok.</td></tr>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Book?.Title</td>
+                            <td>@item.RequestDate.ToShortDateString() (@item.RequestedDays gün)</td>
+                            <td>@(item.BorrowDate?.ToShortDateString() ?? "—")</td>
+                            <td>@(item.DueDate?.ToShortDateString() ?? "—")</td>
+                            <td>@(item.ReturnDate?.ToShortDateString() ?? "—")</td>
+                            <td>
+                                @if (item.Status == BorrowStatus.Pending)
+                                {
+                                    <span class="badge-durum beklemede">Onay Bekliyor</span>
+                                }
+                                else if (item.Status == BorrowStatus.Returned)
+                                {
+                                    <span class="badge-durum iade">İade Edildi</span>
+                                }
+                                else if (item.DueDate != null && item.DueDate < DateTime.Now)
+                                {
+                                    <span class="badge-durum gecikti">Gecikmiş</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-durum aktif">Ödünçte</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>

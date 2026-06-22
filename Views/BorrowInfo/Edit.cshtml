@@ -12,14 +12,13 @@
         <div class="card-body">
             <form asp-action="Edit" method="post">
                 <input type="hidden" asp-for="Id" />
-                <input type="hidden" asp-for="BorrowDate" />
                 <div class="mb-3">
                     <label class="form-label">Üye</label>
                     <select asp-for="UserId" class="form-select" id="userSelect">
                         <option value="">Üye seçiniz</option>
                         @foreach (var user in ViewBag.Users)
                         {
-                            <option value="@user.Id">@user.Username</option>
+                            <option value="@user.Id">@user.UserName</option>
                         }
                     </select>
                 </div>
@@ -32,6 +31,10 @@
                             <option value="@book.Id">@book.Title</option>
                         }
                     </select>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="RequestedDays" class="form-label">Gün Sayısı</label>
+                    <input asp-for="RequestedDays" type="number" min="1" max="90" class="form-control" />
                 </div>
                 <div class="mb-3">
                     <label asp-for="DueDate" class="form-label">Son İade Tarihi</label>

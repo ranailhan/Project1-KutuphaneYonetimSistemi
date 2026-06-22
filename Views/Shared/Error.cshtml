@@ -1,25 +1,69 @@
 ﻿@model ErrorViewModel
 @{
-    ViewData["Title"] = "Error";
+    ViewData["Title"] = "Hata";
+    Layout = null;
 }
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bir Hata Oluştu</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2c1a0e;
+            color: #e8c98a;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            text-align: center;
+        }
 
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
+        .err-card {
+            background: #1a0f07;
+            border: 1px solid #5c3516;
+            border-radius: 10px;
+            padding: 2.5rem 3rem;
+            max-width: 480px;
+        }
 
-@if (Model.ShowRequestId)
-{
-    <p>
-        <strong>Request ID:</strong> <code>@Model.RequestId</code>
-    </p>
-}
+        .err-card h1 { font-size: 64px; margin: 0; color: #c4986a; }
+        .err-card h2 { font-size: 20px; margin: .5rem 0 1rem; }
+        .err-card p { color: #8b6a4a; font-size: 14px; }
 
-<h3>Development Mode</h3>
-<p>
-    Swapping to <strong>Development</strong> environment will display more detailed information about the error that occurred.
-</p>
-<p>
-    <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
-    It can result in displaying sensitive information from exceptions to end users.
-    For local debugging, enable the <strong>Development</strong> environment by setting the <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong>
-    and restarting the app.
-</p>
+        .err-actions { margin-top: 1.5rem; }
+
+        .err-actions a {
+            display: inline-block;
+            background: #8b5e3c;
+            color: #f5e6c8;
+            text-decoration: none;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+            .err-actions a:hover { background: #a87050; }
+
+        code { color: #c4986a; }
+    </style>
+</head>
+<body>
+    <div class="err-card">
+        <h1>Hata</h1>
+        <h2>İsteğiniz işlenirken bir sorun oluştu.</h2>
+        <p>Lütfen tekrar deneyin. Sorun devam ederse yönetici ile iletişime geçin.</p>
+        @if (Model.ShowRequestId)
+        {
+            <p><strong>İstek No:</strong> <code>@Model.RequestId</code></p>
+        }
+        <div class="err-actions">
+            <a href="/Home/Index">Ana Sayfaya Dön</a>
+        </div>
+    </div>
+</body>
+</html>

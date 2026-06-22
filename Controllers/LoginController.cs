@@ -1,17 +1,18 @@
 ﻿using KutuphaneYonetimSistemiMVC.Models;
-using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace KutuphaneYonetimSistemiMVC.Controllers
 {
     public class LoginController : Controller
     {
-        private readonly ApplicationDbContext _context; 
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
 
-        public LoginController(ApplicationDbContext context)
+        public LoginController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
         {
-            _context = context;
+            _userManager = userManager;
+            _signInManager = signInManager;
         }
 
         // 1. Giriş Sayfası
@@ -21,22 +22,18 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         [HttpPost]
         public async Task<IActionResult> Login(string email, string password)
         {
-            var user = _context.Users.FirstOrDefault(x => x.Email == email && x.Password == password);
+            var user = await _userManager.FindByEmailAsync(email);
 
             if (user != null)
             {
-                var claims = new List<Claim>
+                var result = await _signInManager.PasswordSignInAsync(user, password, isPersistent: false, lockoutOnFailure: false);
+
+                if (result.Succeeded)
                 {
-                    new Claim("UserId", user.Id.ToString()),
-                    new Claim(ClaimTypes.Name, user.Email),
-                    new Claim(ClaimTypes.Role, user.Role)
-                };
-
-                var claimsIdentity = new ClaimsIdentity(claims, "CookieAuth");
-                await HttpContext.SignInAsync("CookieAuth", new ClaimsPrincipal(claimsIdentity));
-
-                // Rolüne göre yönlendir
-                return user.Role == "Admin" ? RedirectToAction("Index", "Admin") : RedirectToAction("Index", "Home");
+                    return await _userManager.IsInRoleAsync(user, "Admin")
+                        ? RedirectToAction("Index", "Admin")
+                        : RedirectToAction("Index", "Home");
+                }
             }
 
             ViewBag.Error = "Email veya şifre hatalı!";
@@ -48,21 +45,34 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         public IActionResult Register() => View();
 
         [HttpPost]
-        public IActionResult Register(User user)
+        public async Task<IActionResult> Register(string username, string email, string password)
         {
-            // Yeni kullanıcıyı "Member" rolüyle kaydet
-            user.Role = "Member";
-            _context.Users.Add(user);
-            _context.SaveChanges();
+            var user = new ApplicationUser
+            {
+                UserName = username,
+                Email = email
+            };
 
-            return RedirectToAction("Login");
+            var result = await _userManager.CreateAsync(user, password);
+
+            if (result.Succeeded)
+            {
+                await _userManager.AddToRoleAsync(user, "Member");
+                return RedirectToAction("Login");
+            }
+
+            ViewBag.Error = string.Join(" ", result.Errors.Select(e => e.Description));
+            return View();
         }
 
         // 3. Çıkış İşlemi
         public async Task<IActionResult> Logout()
         {
-            await HttpContext.SignOutAsync("CookieAuth");
+            await _signInManager.SignOutAsync();
             return RedirectToAction("Login", "Login");
         }
+
+        [HttpGet]
+        public IActionResult AccessDenied() => View();
     }
 }

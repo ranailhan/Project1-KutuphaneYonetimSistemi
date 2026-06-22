@@ -1,0 +1,226 @@
+@using System.Text.Json
+@model KutuphaneYonetimSistemiMVC.ViewModels.BookReportViewModel
+@{
+    ViewData["Title"] = "Kitap Raporları";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var palette = new[] { "#4e73df", "#1cc88a", "#f6c23e", "#e74a3b", "#36b9cc", "#6f42c1", "#fd7e14", "#e83e8c", "#20c997", "#5a67d8" };
+    var totalBooks = Model.Categories.Sum(c => c.BookCount);
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-book mr-2 text-primary"></i>Kitap Raporları</h1>
+</div>
+
+<div class="row">
+
+    <!-- Kategori Dağılımı - Pasta Grafik -->
+    <div class="col-xl-5 col-lg-5">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Kategori Dağılımı</h6>
+            </div>
+            <div class="card-body">
+                @if (Model.Categories.Any())
+                {
+                    <div class="chart-pie pt-4 pb-2">
+                        <canvas id="categoryPieChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center small">
+                        @for (int i = 0; i < Model.Categories.Count; i++)
+                        {
+                            <span class="mr-2">
+                                <i class="fas fa-circle" style="color:@palette[i % palette.Length]"></i>
+                                @Model.Categories[i].CategoryName
+                            </span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-center text-muted my-5">Gösterilecek veri yok.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Kategoriye Göre Kitaplar - Tablo -->
+    <div class="col-xl-7 col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Kategoriye Göre Kitaplar</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered align-middle mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Kategori</th>
+                                <th class="text-right">Kitap Sayısı</th>
+                                <th class="text-right">Toplam Stok</th>
+                                <th class="text-right" style="width:25%">Oran</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Categories.Any())
+                            {
+                                <tr><td colspan="4" class="text-center text-muted">Veri yok.</td></tr>
+                            }
+                            @for (int i = 0; i < Model.Categories.Count; i++)
+                            {
+                                var c = Model.Categories[i];
+                                var pct = totalBooks > 0 ? (c.BookCount * 100.0 / totalBooks) : 0;
+                                <tr>
+                                    <td class="font-weight-bold">@c.CategoryName</td>
+                                    <td class="text-right">@c.BookCount</td>
+                                    <td class="text-right">@c.TotalStock</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress flex-grow-1" style="height:16px; min-width:70px;">
+                                                <div class="progress-bar" role="progressbar"
+                                                     style="width:@(pct.ToString("0"))%; background-color:@palette[i % palette.Length];"></div>
+                                            </div>
+                                            <span class="ml-2 small font-weight-bold text-gray-800" style="min-width:34px;">@(pct.ToString("0"))%</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Yazara Göre Kitaplar -->
+    <div class="col-lg-6">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Yazara Göre Kitaplar</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered align-middle mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Yazar</th>
+                                <th class="text-right">Kitap Sayısı</th>
+                                <th class="text-right">Toplam Stok</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Authors.Any())
+                            {
+                                <tr><td colspan="3" class="text-center text-muted">Veri yok.</td></tr>
+                            }
+                            @foreach (var a in Model.Authors)
+                            {
+                                <tr>
+                                    <td class="font-weight-bold">@a.AuthorName</td>
+                                    <td class="text-right">@a.BookCount</td>
+                                    <td class="text-right">@a.TotalStock</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- En Çok Ödünç Alınan Kitaplar -->
+    <div class="col-lg-6">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">En Çok Ödünç Alınan Kitaplar (İlk 10)</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered align-middle mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th style="width:48px">#</th>
+                                <th>Kitap</th>
+                                <th>Yazar</th>
+                                <th class="text-right">Ödünç</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.PopularBooks.Any())
+                            {
+                                <tr><td colspan="4" class="text-center text-muted">Henüz ödünç işlemi yok.</td></tr>
+                            }
+                            @{
+                                var rank = 1;
+                            }
+                            @foreach (var p in Model.PopularBooks)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (rank <= 3)
+                                        {
+                                            <span class="badge badge-warning">@rank</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-light">@rank</span>
+                                        }
+                                    </td>
+                                    <td class="font-weight-bold">@p.Title</td>
+                                    <td>@p.AuthorName</td>
+                                    <td class="text-right"><span class="badge badge-primary">@p.BorrowCount</span></td>
+                                </tr>
+                                rank++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var ctx = document.getElementById("categoryPieChart");
+            if (!ctx) return;
+
+            var labels = @Html.Raw(JsonSerializer.Serialize(Model.Categories.Select(c => c.CategoryName)));
+            var data = @Html.Raw(JsonSerializer.Serialize(Model.Categories.Select(c => c.BookCount)));
+            var palette = @Html.Raw(JsonSerializer.Serialize(palette));
+
+            var colors = labels.map(function (_, i) { return palette[i % palette.length]; });
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        hoverBorderColor: "rgba(234, 236, 244, 1)",
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    legend: { display: false },
+                    cutoutPercentage: 65,
+                    tooltips: {
+                        backgroundColor: "rgb(255,255,255)",
+                        bodyFontColor: "#858796",
+                        borderColor: '#dddfeb',
+                        borderWidth: 1,
+                        xPadding: 15,
+                        yPadding: 15,
+                        displayColors: false,
+                        caretPadding: 10
+                    }
+                }
+            });
+        })();
+    </script>
+}

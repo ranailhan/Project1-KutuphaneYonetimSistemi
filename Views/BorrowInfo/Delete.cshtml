@@ -10,19 +10,23 @@
             <h5 class="mb-0">Ödünç Sil</h5>
         </div>
         <div class="card-body">
-            <p class="mb-3"><strong>@Model.User?.Username</strong> adlı üyenin <strong>@Model.Book?.Title</strong> kitabını silmek istediğinize emin misiniz?</p>
+            <p class="mb-3"><strong>@Model.User?.UserName</strong> adlı üyenin <strong>@Model.Book?.Title</strong> kitabını silmek istediğinize emin misiniz?</p>
             <table class="table table-borderless">
                 <tr>
-                    <td class="text-muted">Ödünç Tarihi</td>
-                    <td>@Model.BorrowDate.ToShortDateString()</td>
+                    <td class="text-muted">Başlangıç Tarihi</td>
+                    <td>@(Model.BorrowDate?.ToShortDateString() ?? "—")</td>
                 </tr>
                 <tr>
                     <td class="text-muted">Son İade Tarihi</td>
-                    <td>@Model.DueDate.ToShortDateString()</td>
+                    <td>@(Model.DueDate?.ToShortDateString() ?? "—")</td>
                 </tr>
                 <tr>
                     <td class="text-muted">Durum</td>
-                    <td>@(Model.ReturnDate.HasValue ? "İade Edildi" : "Ödünçte")</td>
+                    <td>
+                        @(Model.Status == KutuphaneYonetimSistemiMVC.Models.BorrowStatus.Pending ? "Onay Bekliyor"
+                            : Model.Status == KutuphaneYonetimSistemiMVC.Models.BorrowStatus.Returned ? "İade Edildi"
+                            : "Ödünçte")
+                    </td>
                 </tr>
             </table>
             <form asp-action="Delete" method="post">

@@ -1,5 +1,7 @@
 ﻿using KutuphaneYonetimSistemiMVC.Models;
+using KutuphaneYonetimSistemiMVC.ViewModels;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KutuphaneYonetimSistemiMVC.Controllers
@@ -7,16 +9,30 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
     [Authorize(Roles = "Admin")]
     public class UserController : Controller
     {
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        private readonly ApplicationDbContext dbContext;
-        public UserController(ApplicationDbContext dbContext)
+        public UserController(UserManager<ApplicationUser> userManager)
         {
-            this.dbContext = dbContext;
+            _userManager = userManager;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            var result = dbContext.Users.ToList();
+            var users = _userManager.Users.ToList();
+            var result = new List<UserViewModel>();
+
+            foreach (var user in users)
+            {
+                var roles = await _userManager.GetRolesAsync(user);
+                result.Add(new UserViewModel
+                {
+                    Id = user.Id,
+                    UserName = user.UserName,
+                    Email = user.Email,
+                    Role = roles.FirstOrDefault() ?? "Member"
+                });
+            }
+
             return View(result);
         }
 
@@ -27,44 +43,111 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         }
 
         [HttpPost]
-        public IActionResult Create(User user)
+        public async Task<IActionResult> Create(UserViewModel model)
         {
-            user.Role = "Member";
-            dbContext.Users.Add(user);
-            dbContext.SaveChanges();
+            if (string.IsNullOrWhiteSpace(model.Password))
+            {
+                ModelState.AddModelError(nameof(model.Password), "Şifre zorunludur.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var user = new ApplicationUser
+            {
+                UserName = model.UserName,
+                Email = model.Email,
+                EmailConfirmed = true
+            };
+
+            var result = await _userManager.CreateAsync(user, model.Password!);
+
+            if (result.Succeeded)
+            {
+                await _userManager.AddToRoleAsync(user, "Member");
+                return RedirectToAction("Index");
+            }
+
+            ViewBag.Error = string.Join(" ", result.Errors.Select(e => e.Description));
+            return View(model);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var user = await _userManager.FindByIdAsync(id.ToString());
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+            var model = new UserViewModel
+            {
+                Id = user.Id,
+                UserName = user.UserName,
+                Email = user.Email,
+                Role = roles.FirstOrDefault() ?? "Member"
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(UserViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var user = await _userManager.FindByIdAsync(model.Id.ToString());
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            user.UserName = model.UserName;
+            user.Email = model.Email;
+            await _userManager.UpdateAsync(user);
+
+            var currentRoles = await _userManager.GetRolesAsync(user);
+            await _userManager.RemoveFromRolesAsync(user, currentRoles);
+            await _userManager.AddToRoleAsync(user, model.Role);
+
             return RedirectToAction("Index");
         }
 
         [HttpGet]
-        public IActionResult Edit(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var result = dbContext.Users.Find(id);
-            return View(result);
+            var user = await _userManager.FindByIdAsync(id.ToString());
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            var model = new UserViewModel
+            {
+                Id = user.Id,
+                UserName = user.UserName,
+                Email = user.Email
+            };
+
+            return View(model);
         }
 
         [HttpPost]
-        public IActionResult Edit(User user)
+        public async Task<IActionResult> Delete(UserViewModel model)
         {
-            var existingUser = dbContext.Users.Find(user.Id);
-            existingUser.Username = user.Username;
-            existingUser.Email = user.Email;
-            existingUser.Role = user.Role;
-            dbContext.SaveChanges();
-            return RedirectToAction("Index");
-        }
+            var user = await _userManager.FindByIdAsync(model.Id.ToString());
+            if (user != null)
+            {
+                await _userManager.DeleteAsync(user);
+            }
 
-        [HttpGet]
-        public IActionResult Delete(int id)
-        {
-            var result = dbContext.Users.Find(id);
-            return View(result);
-        }
-
-        [HttpPost]
-        public IActionResult Delete(User user)
-        {
-            dbContext.Users.Remove(user);
-            dbContext.SaveChanges();
             return RedirectToAction("Index");
         }
     }

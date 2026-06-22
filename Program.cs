@@ -1,12 +1,19 @@
 using KutuphaneYonetimSistemiMVC.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml;
+using QuestPDF.Infrastructure;
 
 namespace KutuphaneYonetimSistemiMVC
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
+            // Excel (EPPlus) ve PDF (QuestPDF) için ücretsiz/non-commercial lisans ayarı.
+            ExcelPackage.License.SetNonCommercialPersonal("Kutuphane Yonetim Sistemi");
+            QuestPDF.Settings.License = LicenseType.Community;
+
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
@@ -14,12 +21,26 @@ namespace KutuphaneYonetimSistemiMVC
             builder.Services.AddDbContext<ApplicationDbContext>(options => options
             .UseSqlServer(builder.Configuration.GetConnectionString("Default"))
             );
-            builder.Services.AddAuthentication("CookieAuth")
-    .AddCookie("CookieAuth", config =>
-    {
-        config.LoginPath = "/Login/Login";
-        config.AccessDeniedPath = "/Login/AccessDenied";
-    });
+
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>(options =>
+            {
+                // Mevcut basit şifrelerle uyum için politika gevşetildi.
+                options.Password.RequireDigit = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequiredLength = 1;
+                options.User.RequireUniqueEmail = false;
+                options.SignIn.RequireConfirmedAccount = false;
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
+
+            builder.Services.ConfigureApplicationCookie(config =>
+            {
+                config.LoginPath = "/Login/Login";
+                config.AccessDeniedPath = "/Login/AccessDenied";
+            });
 
             var app = builder.Build();
 
@@ -43,7 +64,29 @@ namespace KutuphaneYonetimSistemiMVC
                 pattern: "{controller=Login}/{action=Login}/{id?}")
                 .WithStaticAssets();
 
+            await SeedIdentityAsync(app);
+
             app.Run();
+        }
+
+        // Veritabanını günceller ve gerekli rolleri (Admin, Member) oluşturur.
+        private static async Task SeedIdentityAsync(WebApplication app)
+        {
+            using var scope = app.Services.CreateScope();
+            var services = scope.ServiceProvider;
+
+            var dbContext = services.GetRequiredService<ApplicationDbContext>();
+            var roleManager = services.GetRequiredService<RoleManager<IdentityRole<int>>>();
+
+            await dbContext.Database.MigrateAsync();
+
+            foreach (var roleName in new[] { "Admin", "Member" })
+            {
+                if (!await roleManager.RoleExistsAsync(roleName))
+                {
+                    await roleManager.CreateAsync(new IdentityRole<int>(roleName));
+                }
+            }
         }
     }
 }

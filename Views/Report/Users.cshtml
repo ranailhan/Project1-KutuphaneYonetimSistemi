@@ -1,0 +1,142 @@
+@model List<KutuphaneYonetimSistemiMVC.ViewModels.UserReportViewModel>
+@{
+    ViewData["Title"] = "Kullanıcı Raporları";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var totalAll = Model.Sum(u => u.TotalBorrows);
+    var activeTotal = Model.Sum(u => u.ActiveBorrows);
+    var lateTotal = Model.Sum(u => u.LateBorrows);
+    var returnedTotal = Model.Sum(u => u.ReturnedBorrows);
+    var pendingTotal = totalAll - activeTotal - returnedTotal;
+    var activeNotLate = activeTotal - lateTotal;
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-users mr-2 text-primary"></i>Kullanıcı Raporları</h1>
+    <div class="d-flex gap-2">
+        <a href="/Export/UserReportExcel" class="btn btn-success btn-sm">
+            <i class="fas fa-file-excel mr-1"></i> Excel'e Aktar
+        </a>
+        <a href="/Export/UserReportPdf" class="btn btn-danger btn-sm">
+            <i class="fas fa-file-pdf mr-1"></i> PDF İndir
+        </a>
+    </div>
+</div>
+
+<div class="row">
+
+    <!-- Ödünç Durum Dağılımı - Pasta Grafik -->
+    <div class="col-xl-4 col-lg-5">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Ödünç Durum Dağılımı</h6>
+            </div>
+            <div class="card-body">
+                @if (totalAll > 0)
+                {
+                    <div class="chart-pie pt-4 pb-2">
+                        <canvas id="statusPieChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center small">
+                        <span class="mr-2"><i class="fas fa-circle text-warning"></i> Onay Bekleyen</span>
+                        <span class="mr-2"><i class="fas fa-circle text-info"></i> Ödünçte</span>
+                        <span class="mr-2"><i class="fas fa-circle text-danger"></i> Gecikmiş</span>
+                        <span class="mr-2"><i class="fas fa-circle text-success"></i> İade Edildi</span>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-center text-muted my-5">Henüz ödünç işlemi yok.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Kullanıcı Bazlı İstatistikler - Tablo -->
+    <div class="col-xl-8 col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Kullanıcı Bazlı Ödünç İstatistikleri</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered align-middle mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Kullanıcı</th>
+                                <th>E-posta</th>
+                                <th class="text-center">Toplam</th>
+                                <th class="text-center">Aktif</th>
+                                <th class="text-center">Geciken</th>
+                                <th class="text-center">İade</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Any())
+                            {
+                                <tr><td colspan="6" class="text-center text-muted">Veri yok.</td></tr>
+                            }
+                            @foreach (var u in Model)
+                            {
+                                <tr>
+                                    <td class="font-weight-bold">@u.UserName</td>
+                                    <td class="text-muted">@u.Email</td>
+                                    <td class="text-center"><span class="badge badge-secondary">@u.TotalBorrows</span></td>
+                                    <td class="text-center"><span class="badge badge-info">@u.ActiveBorrows</span></td>
+                                    <td class="text-center">
+                                        @if (u.LateBorrows > 0)
+                                        {
+                                            <span class="badge badge-danger">@u.LateBorrows</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">0</span>
+                                        }
+                                    </td>
+                                    <td class="text-center"><span class="badge badge-success">@u.ReturnedBorrows</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var ctx = document.getElementById("statusPieChart");
+            if (!ctx) return;
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ["Onay Bekleyen", "Ödünçte", "Gecikmiş", "İade Edildi"],
+                    datasets: [{
+                        data: [@pendingTotal, @activeNotLate, @lateTotal, @returnedTotal],
+                        backgroundColor: ['#f6c23e', '#36b9cc', '#e74a3b', '#1cc88a'],
+                        hoverBorderColor: "rgba(234, 236, 244, 1)",
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    legend: { display: false },
+                    cutoutPercentage: 65,
+                    tooltips: {
+                        backgroundColor: "rgb(255,255,255)",
+                        bodyFontColor: "#858796",
+                        borderColor: '#dddfeb',
+                        borderWidth: 1,
+                        xPadding: 15,
+                        yPadding: 15,
+                        displayColors: false,
+                        caretPadding: 10
+                    }
+                }
+            });
+        })();
+    </script>
+}

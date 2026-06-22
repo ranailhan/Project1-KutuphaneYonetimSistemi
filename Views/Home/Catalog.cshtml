@@ -1,0 +1,66 @@
+@model List<KutuphaneYonetimSistemiMVC.Models.Book>
+@{
+    ViewData["Title"] = "Kitap Kataloğu";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<div class="hero">
+    <div class="hero-shelf" id="heroShelf"></div>
+    <div class="shelf-plank"></div>
+    <div class="hero-title">Kitap Kataloğu</div>
+    <div class="hero-sub">Binlerce kitap, tek bir rafta</div>
+</div>
+
+<div class="content">
+
+    <div class="search-bar">
+        <input type="text" placeholder="Kitap veya yazar ara..." id="searchInput" oninput="filterBooks()">
+        <select id="catFilter" onchange="filterBooks()">
+            <option value="">Tüm kategoriler</option>
+            @foreach (var cat in Model.Where(b => b.Category != null).Select(b => b.Category.Name).Distinct())
+            {
+                <option value="@cat">@cat</option>
+            }
+        </select>
+    </div>
+
+    <div class="sec-label">Tüm Kitaplar</div>
+    <div class="books-grid" id="booksGrid"></div>
+
+</div>
+
+<div class="modal-wrap" id="modalWrap">
+    <div class="modal-box">
+        <form asp-controller="BorrowInfo" asp-action="Borrow" method="post">
+            <div class="modal-head">
+                <h5 id="modalBookTitle">Kitap Ödünç Al</h5>
+                <button type="button" class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="bookId" id="bookIdInput" />
+                <label for="days">Kaç gün ödünç almak istersiniz?</label>
+                <input type="number" name="days" id="days" min="1" max="90" value="15" />
+                <p class="modal-note">Talebiniz yönetici onayından sonra başlar.</p>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn-cancel" onclick="closeModal()">Vazgeç</button>
+                <button type="submit" class="btn-confirm">Talep Gönder</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const books = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            Model.Select(b => new
+            {
+                id = b.Id,
+                title = b.Title,
+                author = b.Author != null ? b.Author.Name : "Bilinmeyen",
+                cat = b.Category != null ? b.Category.Name : "",
+                stok = b.Stock
+            })));
+    </script>
+    <script src="~/js/User.js"></script>
+}

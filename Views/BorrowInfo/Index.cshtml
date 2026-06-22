@@ -1,55 +1,131 @@
-﻿@model ICollection<BorrowInfo>
+﻿@using KutuphaneYonetimSistemiMVC.Models
+@model ICollection<BorrowInfo>
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Ödünç İşlemleri";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<a href="/BorrowInfo/Index" class="btn btn-outline-primary">Listele</a>
-<a href="/BorrowInfo/Create" class="btn btn-outline-success">Ekle</a>
-<br />
-<br />
+<div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+    <a href="/BorrowInfo/Index" class="btn btn-outline-primary">Listele</a>
+    <a href="/BorrowInfo/Create" class="btn btn-outline-success">Ekle</a>
+    <a id="exportExcel" href="/Export/BorrowListExcel" class="btn btn-success">
+        <i class="fas fa-file-excel"></i> Excel'e Aktar
+    </a>
+    <a id="exportPdf" href="/Export/BorrowListPdf" class="btn btn-danger">
+        <i class="fas fa-file-pdf"></i> PDF İndir
+    </a>
 
-<table class="table table-striped">
-    <tr>
-        <th>Üye</th>
-        <th>Kitap</th>
-        <th>Ödünç Tarihi</th>
-        <th>Son İade Tarihi</th>
-        <th>İade Tarihi</th>
-        <th>Durum</th>
-        <th>İşlemler</th>
-    </tr>
-    @foreach (var item in Model)
-    {
+    <div class="ms-auto d-flex align-items-center gap-2">
+        <label for="statusFilter" class="mb-0 fw-bold text-gray-700">Durum:</label>
+        <select id="statusFilter" class="form-select form-select-sm" style="width:auto" onchange="filterBorrows()">
+            <option value="all">Tümü</option>
+            <option value="pending">Onay Bekleyen</option>
+            <option value="active">Ödünçte</option>
+            <option value="late">Gecikmiş</option>
+            <option value="returned">İade Edilen</option>
+        </select>
+    </div>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped align-middle" id="borrowTable">
+    <thead>
         <tr>
-            <td>@item.User.Username</td>
-            <td>@item.Book.Title</td>
-            <td>@item.BorrowDate.ToShortDateString()</td>
-            <td>@item.DueDate.ToShortDateString()</td>
-            <td>@(item.ReturnDate.HasValue? item.ReturnDate.Value.ToShortDateString() : "-")</td>
-            <td>
-                @if (item.ReturnDate.HasValue)
-                {
-                    <span class="badge bg-success">İade Edildi</span>
-                }
-                else if (item.DueDate < DateTime.Now)
-                {
-                    <span class="badge bg-danger">Gecikmiş</span>
-                }
-                else
-                {
-                    <span class="badge bg-warning text-dark">Ödünçte</span>
-                }
-            </td>
-            <td>
-                <a href="/BorrowInfo/Edit/@item.Id" class="btn btn-outline-info btn-sm">
-                    <i class="bi bi-pencil"></i>
-                </a>
-                <a href="/BorrowInfo/Delete/@item.Id" class="btn btn-outline-danger btn-sm">
-                    <i class="bi bi-trash"></i>
-                </a>
-            </td>
+            <th>Üye</th>
+            <th>Kitap</th>
+            <th>Talep</th>
+            <th>Gün</th>
+            <th>Başlangıç</th>
+            <th>Son İade</th>
+            <th>Durum</th>
+            <th>İşlemler</th>
         </tr>
-    }
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            var statusKey = item.Status == BorrowStatus.Pending ? "pending"
+                : item.Status == BorrowStatus.Returned ? "returned"
+                : (item.DueDate != null && item.DueDate < DateTime.Now) ? "late"
+                : "active";
+            <tr data-status="@statusKey">
+                <td>@item.User.UserName</td>
+                <td>@item.Book.Title</td>
+                <td>@item.RequestDate.ToShortDateString()</td>
+                <td>@item.RequestedDays</td>
+                <td>@(item.BorrowDate?.ToShortDateString() ?? "-")</td>
+                <td>@(item.DueDate?.ToShortDateString() ?? "-")</td>
+                <td>
+                    @switch (statusKey)
+                    {
+                        case "pending":
+                            <span class="badge bg-warning text-dark">Onay Bekliyor</span>
+                            break;
+                        case "returned":
+                            <span class="badge bg-success">İade Edildi</span>
+                            break;
+                        case "late":
+                            <span class="badge bg-danger">Gecikmiş</span>
+                            break;
+                        default:
+                            <span class="badge bg-info text-dark">Ödünçte</span>
+                            break;
+                    }
+                </td>
+                <td>
+                    <div class="d-flex gap-1">
+                        @if (item.Status == BorrowStatus.Pending)
+                        {
+                            <form asp-action="Approve" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn btn-outline-success btn-sm" title="Onayla">
+                                    <i class="bi bi-check-lg"></i> Onayla
+                                </button>
+                            </form>
+                        }
+                        @if (item.Status == BorrowStatus.Active)
+                        {
+                            <form asp-action="Return" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn btn-outline-primary btn-sm" title="İade Al">
+                                    <i class="bi bi-arrow-return-left"></i> İade Al
+                                </button>
+                            </form>
+                            <a href="/BorrowInfo/Edit/@item.Id" class="btn btn-outline-info btn-sm">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        }
+                        <a href="/BorrowInfo/Delete/@item.Id" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
 </table>
 
+@section Scripts {
+    <script>
+        function updateExportLinks() {
+            var status = document.getElementById('statusFilter').value;
+            var qs = status === 'all' ? '' : '?status=' + encodeURIComponent(status);
+            document.getElementById('exportExcel').href = '/Export/BorrowListExcel' + qs;
+            document.getElementById('exportPdf').href = '/Export/BorrowListPdf' + qs;
+        }
+
+        function filterBorrows() {
+            const value = document.getElementById('statusFilter').value;
+            document.querySelectorAll('#borrowTable tbody tr').forEach(function (row) {
+                row.style.display = (value === 'all' || row.dataset.status === value) ? '' : 'none';
+            });
+            updateExportLinks();
+        }
+
+        updateExportLinks();
+    </script>
+}

@@ -43,8 +43,7 @@ function openModal(id) {
     const b = books.find(x => x.id === id);
     document.getElementById('modalBookTitle').textContent = b.title + ' — ' + b.author;
     document.getElementById('bookIdInput').value = id;
-    const d = new Date(); d.setDate(d.getDate() + 15);
-    document.getElementById('dueDate').value = d.toISOString().split('T')[0];
+    document.getElementById('days').value = 15;
     document.getElementById('modalWrap').classList.add('open');
 }
 

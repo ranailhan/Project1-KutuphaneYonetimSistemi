@@ -1,4 +1,4 @@
-﻿@model ICollection<KutuphaneYonetimSistemiMVC.Models.User>
+﻿@model ICollection<KutuphaneYonetimSistemiMVC.ViewModels.UserViewModel>
 @{
     ViewData["Title"] = "Üye Listesi";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -14,7 +14,7 @@
     @foreach (var user in Model)
     {
         <tr>
-            <td>@user.Username</td>
+            <td>@user.UserName</td>
             <td>@user.Email</td>
             <td>@user.Role</td>
             <td>

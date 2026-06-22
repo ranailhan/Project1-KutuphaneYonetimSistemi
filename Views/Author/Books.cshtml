@@ -1,0 +1,59 @@
+@model KutuphaneYonetimSistemiMVC.Models.Author
+@{
+    ViewData["Title"] = "Yazarın Kitapları";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">@Model.Name — Kitapları</h1>
+    <a href="/Author/Index" class="btn btn-outline-secondary">Yazar Listesine Dön</a>
+</div>
+
+@if (Model.Books == null || !Model.Books.Any())
+{
+    <div class="alert alert-info">Bu yazara ait kitap bulunmuyor.</div>
+}
+else
+{
+    <div class="card shadow">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Toplam @Model.Books.Count kitap</h6>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Kitap Adı</th>
+                        <th>Kategori</th>
+                        <th>Yayın Yılı</th>
+                        <th>Sayfa</th>
+                        <th>Yayınevi</th>
+                        <th>Stok</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var book in Model.Books)
+                    {
+                        <tr>
+                            <td>@book.Title</td>
+                            <td>@book.Category?.Name</td>
+                            <td>@book.PublishYear</td>
+                            <td>@book.PageCount</td>
+                            <td>@book.Publisher</td>
+                            <td>
+                                @if (book.Stock > 0)
+                                {
+                                    <span class="badge bg-success">@book.Stock adet</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Tükendi</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

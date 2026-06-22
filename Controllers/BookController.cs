@@ -32,6 +32,13 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         [HttpPost]
         public IActionResult Create(Book book)
         {
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Authors = dbContext.Authors.ToList();
+                ViewBag.Categories = dbContext.Categories.ToList();
+                return View(book);
+            }
+
             dbContext.Books.Add(book);
             dbContext.SaveChanges();
             return RedirectToAction("Index");
@@ -40,6 +47,10 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         public IActionResult Edit(int id)
         {
             var result = dbContext.Books.Find(id);
+            if (result == null)
+            {
+                return NotFound();
+            }
 
             ViewBag.Authors = dbContext.Authors.Select(a => new SelectListItem
             {
@@ -60,6 +71,25 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         [HttpPost]
         public IActionResult Edit(Book book)
         {
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Authors = dbContext.Authors.Select(a => new SelectListItem
+                {
+                    Value = a.Id.ToString(),
+                    Text = a.Name,
+                    Selected = (a.Id == book.AuthorId)
+                }).ToList();
+
+                ViewBag.Categories = dbContext.Categories.Select(c => new SelectListItem
+                {
+                    Value = c.Id.ToString(),
+                    Text = c.Name,
+                    Selected = (c.Id == book.CategoryId)
+                }).ToList();
+
+                return View(book);
+            }
+
             dbContext.Books.Update(book);
             dbContext.SaveChanges();
             return RedirectToAction("Index");
