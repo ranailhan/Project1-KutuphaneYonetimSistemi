@@ -1,4 +1,4 @@
-﻿@model BorrowInfo
+@model BorrowInfo
 @{
     ViewData["Title"] = "Edit";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -12,9 +12,11 @@
         <div class="card-body">
             <form asp-action="Edit" method="post">
                 <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="UserId" />
+                <input type="hidden" asp-for="BookId" />
                 <div class="mb-3">
                     <label class="form-label">Üye</label>
-                    <select asp-for="UserId" class="form-select" id="userSelect">
+                    <select asp-for="UserId" class="form-select" id="userSelect" disabled>
                         <option value="">Üye seçiniz</option>
                         @foreach (var user in ViewBag.Users)
                         {
@@ -24,7 +26,7 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Kitap</label>
-                    <select asp-for="BookId" class="form-select" id="bookSelect">
+                    <select asp-for="BookId" class="form-select" id="bookSelect" disabled>
                         <option value="">Kitap seçiniz</option>
                         @foreach (var book in ViewBag.Books)
                         {

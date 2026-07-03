@@ -1,4 +1,4 @@
-﻿using KutuphaneYonetimSistemiMVC.Models;
+using KutuphaneYonetimSistemiMVC.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -33,6 +33,18 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         public IActionResult Borrow(int bookId, int days)
         {
             var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            // Aynı kitabın halihazırda onay bekleyen veya aktif ödünç kaydı olup olmadığını kontrol et.
+            var hasExisting = dbContext.BorrowInfos.Any(b => 
+                b.UserId == userId && 
+                b.BookId == bookId && 
+                (b.Status == BorrowStatus.Pending || b.Status == BorrowStatus.Active));
+
+            if (hasExisting)
+            {
+                TempData["Error"] = "Bu kitap için halihazırda aktif veya onay bekleyen bir talebiniz bulunmaktadır.";
+                return RedirectToAction("MyBooks", "Home");
+            }
 
             if (days < 1)
             {
@@ -169,16 +181,39 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         [HttpPost]
         public IActionResult Edit(BorrowInfo borrowInfo)
         {
-            var existing = dbContext.BorrowInfos.Find(borrowInfo.Id);
+            var existing = dbContext.BorrowInfos
+                .Include(b => b.Book)
+                .FirstOrDefault(b => b.Id == borrowInfo.Id);
+
             if (existing == null)
             {
                 return NotFound();
             }
 
-            existing.UserId = borrowInfo.UserId;
-            existing.BookId = borrowInfo.BookId;
+            // UserId ve BookId'nin değiştirilmesine izin verilmiyor (stok tutarlılığı için disabled yapıldı)
             existing.RequestedDays = borrowInfo.RequestedDays;
             existing.DueDate = borrowInfo.DueDate;
+
+            // İade tarihi değişimi yönetimi
+            if (existing.ReturnDate == null && borrowInfo.ReturnDate != null)
+            {
+                // Kitap iade edildi olarak işaretlendi
+                existing.Status = BorrowStatus.Returned;
+                if (existing.Book != null)
+                {
+                    existing.Book.Stock += 1;
+                }
+            }
+            else if (existing.ReturnDate != null && borrowInfo.ReturnDate == null)
+            {
+                // İade geri çekildi, tekrar aktif yapılıyor
+                existing.Status = BorrowStatus.Active;
+                if (existing.Book != null)
+                {
+                    existing.Book.Stock -= 1;
+                }
+            }
+
             existing.ReturnDate = borrowInfo.ReturnDate;
             dbContext.SaveChanges();
             return RedirectToAction("Index");

@@ -1,4 +1,4 @@
-﻿using KutuphaneYonetimSistemiMVC.Models;
+using KutuphaneYonetimSistemiMVC.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -68,6 +68,13 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         [HttpPost]
         public IActionResult Delete(Category category)
         {
+            var hasBooks = dbContext.Books.Any(b => b.CategoryId == category.Id);
+            if (hasBooks)
+            {
+                TempData["Error"] = "Bu kategoriye ait kitaplar bulunduğu için silinemez. Öncelikle bu kategorideki kitapları silmeli veya başka bir kategoriye taşımalısınız.";
+                return RedirectToAction("Delete", new { id = category.Id });
+            }
+
             dbContext.Remove(category);
             dbContext.SaveChanges();
             return RedirectToAction("Index");

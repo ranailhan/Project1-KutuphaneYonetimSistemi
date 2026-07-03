@@ -1,4 +1,4 @@
-﻿@using KutuphaneYonetimSistemiMVC.Models
+@using KutuphaneYonetimSistemiMVC.Models
 @model ICollection<BorrowInfo>
 @{
     ViewData["Title"] = "Ödünç İşlemleri";
@@ -53,8 +53,8 @@
                 : (item.DueDate != null && item.DueDate < DateTime.Now) ? "late"
                 : "active";
             <tr data-status="@statusKey">
-                <td>@item.User.UserName</td>
-                <td>@item.Book.Title</td>
+                <td>@(item.User?.UserName ?? "Silinmiş Üye")</td>
+                <td>@(item.Book?.Title ?? "Silinmiş Kitap")</td>
                 <td>@item.RequestDate.ToShortDateString()</td>
                 <td>@item.RequestedDays</td>
                 <td>@(item.BorrowDate?.ToShortDateString() ?? "-")</td>

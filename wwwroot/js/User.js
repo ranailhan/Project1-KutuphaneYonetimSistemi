@@ -1,14 +1,19 @@
-﻿const spineColors = ['#8b2e2e', '#2e5c8b', '#2e8b5c', '#7a3d8b', '#8b6e2e', '#2e7a8b', '#8b4a2e', '#3d8b2e'];
+const spineColors = ['#8b2e2e', '#2e5c8b', '#2e8b5c', '#7a3d8b', '#8b6e2e', '#2e7a8b', '#8b4a2e', '#3d8b2e'];
 const catColors = { 'Roman': '#8b2e2e', 'Bilim': '#2e5c8b', 'Tarih': '#7a5c2e', 'Felsefe': '#5c2e7a', 'Teknik': '#2e5c4a' };
 
 let selectedId = null;
 
 function buildHeroShelf() {
     const s = document.getElementById('heroShelf');
+    if (!s) return;
     books.forEach((b, i) => {
-        const w = 18 + (b.title.length % 3) * 4;
-        const h = 50 + (i % 4) * 12;
-        s.innerHTML += `<div class="spine" style="background:${spineColors[i % spineColors.length]};width:${w}px;height:${h}px"><span>${b.title}</span></div>`;
+        const w = 20 + (b.title.length % 3) * 4;
+        const h = 75 + (i % 4) * 12; // Kitap boylarını metinlerin sığması için biraz uzattık
+        
+        // Çok uzun başlıkları cilt üzerinde kesip sonuna üç nokta koyuyoruz
+        const displayTitle = b.title.length > 15 ? b.title.substring(0, 12) + '...' : b.title;
+        
+        s.innerHTML += `<div class="spine" style="background:${spineColors[i % spineColors.length]};width:${w}px;height:${h}px" title="${b.title}"><span>${displayTitle}</span></div>`;
     });
 }
 

@@ -1,4 +1,4 @@
-﻿using KutuphaneYonetimSistemiMVC.Models;
+using KutuphaneYonetimSistemiMVC.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -113,6 +113,13 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         [HttpPost]
         public IActionResult Delete(Book book)
         {
+            var hasBorrows = dbContext.BorrowInfos.Any(b => b.BookId == book.Id);
+            if (hasBorrows)
+            {
+                TempData["Error"] = "Bu kitap kütüphane geçmişinde ödünç kaydı bulunduğu için silinemez. Dilerseniz sadece stok sayısını sıfırlayabilirsiniz.";
+                return RedirectToAction("Delete", new { id = book.Id });
+            }
+
             dbContext.Remove(book);
             dbContext.SaveChanges();
             return RedirectToAction("Index");

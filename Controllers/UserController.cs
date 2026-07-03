@@ -1,4 +1,4 @@
-﻿using KutuphaneYonetimSistemiMVC.Models;
+using KutuphaneYonetimSistemiMVC.Models;
 using KutuphaneYonetimSistemiMVC.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -10,10 +10,12 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
     public class UserController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ApplicationDbContext _dbContext;
 
-        public UserController(UserManager<ApplicationUser> userManager)
+        public UserController(UserManager<ApplicationUser> userManager, ApplicationDbContext dbContext)
         {
             _userManager = userManager;
+            _dbContext = dbContext;
         }
 
         public async Task<IActionResult> Index()
@@ -142,6 +144,20 @@ namespace KutuphaneYonetimSistemiMVC.Controllers
         [HttpPost]
         public async Task<IActionResult> Delete(UserViewModel model)
         {
+            var hasLoans = _dbContext.BorrowInfos.Any(b => b.UserId == model.Id && (b.Status == BorrowStatus.Active || b.Status == BorrowStatus.Pending));
+            if (hasLoans)
+            {
+                TempData["Error"] = "Bu üyenin teslim etmediği kitaplar veya onay bekleyen talepleri bulunduğu için silinemez.";
+                return RedirectToAction("Delete", new { id = model.Id });
+            }
+
+            var hasAnyHistory = _dbContext.BorrowInfos.Any(b => b.UserId == model.Id);
+            if (hasAnyHistory)
+            {
+                TempData["Error"] = "Bu üyenin geçmiş ödünç alma kayıtları bulunmaktadır. Veritabanı bütünlüğü için üye silinemez.";
+                return RedirectToAction("Delete", new { id = model.Id });
+            }
+
             var user = await _userManager.FindByIdAsync(model.Id.ToString());
             if (user != null)
             {

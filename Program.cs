@@ -69,7 +69,7 @@ namespace KutuphaneYonetimSistemiMVC
             app.Run();
         }
 
-        // Veritabanını günceller ve gerekli rolleri (Admin, Member) oluşturur.
+        // Veritabanını günceller ve gerekli rolleri (Admin, Member) ve varsayılan Admin kullanıcısını oluşturur.
         private static async Task SeedIdentityAsync(WebApplication app)
         {
             using var scope = app.Services.CreateScope();
@@ -77,6 +77,7 @@ namespace KutuphaneYonetimSistemiMVC
 
             var dbContext = services.GetRequiredService<ApplicationDbContext>();
             var roleManager = services.GetRequiredService<RoleManager<IdentityRole<int>>>();
+            var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
 
             await dbContext.Database.MigrateAsync();
 
@@ -85,6 +86,25 @@ namespace KutuphaneYonetimSistemiMVC
                 if (!await roleManager.RoleExistsAsync(roleName))
                 {
                     await roleManager.CreateAsync(new IdentityRole<int>(roleName));
+                }
+            }
+
+            // Varsayılan Admin kullanıcısı oluşturma
+            const string adminEmail = "admin@kutuphane.com";
+            var adminUser = await userManager.FindByEmailAsync(adminEmail);
+            if (adminUser == null)
+            {
+                adminUser = new ApplicationUser
+                {
+                    UserName = "admin",
+                    Email = adminEmail,
+                    EmailConfirmed = true
+                };
+
+                var createResult = await userManager.CreateAsync(adminUser, "Admin123!");
+                if (createResult.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(adminUser, "Admin");
                 }
             }
         }

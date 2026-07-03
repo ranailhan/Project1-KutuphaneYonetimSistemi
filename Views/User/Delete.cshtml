@@ -1,4 +1,4 @@
-﻿@using KutuphaneYonetimSistemiMVC.ViewModels
+@using KutuphaneYonetimSistemiMVC.ViewModels
 @model UserViewModel
 @{
     ViewData["Title"] = "Üye Sil";
@@ -11,6 +11,10 @@
             <h5 class="mb-0">Üye Sil</h5>
         </div>
         <div class="card-body">
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Error"]</div>
+            }
             <p class="mb-3"><strong>@Model.UserName</strong> adlı üyeyi silmek istediğinize emin misiniz?</p>
             <form asp-action="Delete" method="post">
                 <input type="hidden" asp-for="Id" />
